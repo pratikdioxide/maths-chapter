@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Maths 041 · Chapter Tracker</title>
+<style>
+  :root{
+    --bg:#000000;
+    --bg-elev1:#111113;
+    --card:#1c1c1f;
+    --card2:#232326;
+    --stroke:rgba(255,255,255,0.08);
+    --stroke-soft:rgba(255,255,255,0.06);
+    --text:#f2f2f4;
+    --text-dim:#9a9aa1;
+    --text-faint:#6a6a70;
+    --green:#32d873;
+    --green-dim:rgba(50,216,115,0.14);
+    --green-line:rgba(50,216,115,0.35);
+    --red:#ff5c5c;
+    --red-dim:rgba(255,92,92,0.14);
+    --red-line:rgba(255,92,92,0.35);
+    --accent:#5e8bff;
+    --accent2:#b98bff;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{ zoom:0.8; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",
+      "Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:none;
+    min-height:100vh;
+  }
+  body{
+    background:
+      radial-gradient(circle at 12% 0%, rgba(94,139,255,0.16), transparent 42%),
+      radial-gradient(circle at 88% 8%, rgba(185,139,255,0.10), transparent 40%),
+      var(--bg);
+    background-attachment:fixed;
+    padding-bottom: calc(24px + var(--safe-bottom));
+  }
+
+  /* ---------- Top Nav (iOS large title) ---------- */
+  .topnav{
+    position:sticky; top:0; z-index:50;
+    padding: calc(14px + var(--safe-top)) 18px 10px;
+    background:rgba(10,10,12,0.72);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-bottom:1px solid var(--stroke-soft);
+  }
+  .eyebrow{
+    font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 2px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);}
+  h1.title{
+    font-size:28px; font-weight:800; letter-spacing:-0.02em; margin:0 0 12px;
+    background:linear-gradient(90deg,#fff,#c9c9ff 70%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  /* ---------- Segmented control ---------- */
+  .segwrap{
+    overflow-x:auto; -ms-overflow-style:none; scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .segwrap::-webkit-scrollbar{display:none;}
+  .segmented{
+    display:inline-flex; gap:4px; padding:4px;
+    background:var(--card); border:1px solid var(--stroke);
+    border-radius:14px;
+    min-width:100%;
+  }
+  .seg-btn{
+    appearance:none; border:none; cursor:pointer;
+    padding:8px 14px; border-radius:10px;
+    font-size:13.5px; font-weight:600; color:var(--text-dim);
+    background:transparent; white-space:nowrap;
+    transition:background .25s ease, color .25s ease, transform .15s ease;
+  }
+  .seg-btn:active{ transform:scale(0.94); }
+  .seg-btn.active{
+    background:linear-gradient(180deg,#3a3a40,#28282c);
+    color:#fff;
+    box-shadow:0 1px 0 rgba(255,255,255,0.08) inset, 0 4px 10px rgba(0,0,0,0.35);
+  }
+
+  /* ---------- Legend chips ---------- */
+  .legend{
+    display:flex; gap:8px; flex-wrap:wrap; padding:14px 18px 4px;
+  }
+  .chip{
+    display:flex; align-items:center; gap:7px;
+    font-size:12.5px; font-weight:600; color:var(--text-dim);
+    padding:6px 11px; border-radius:20px;
+    background:var(--card); border:1px solid var(--stroke);
+  }
+  .chip .sw{width:9px;height:9px;border-radius:50%;}
+  .chip .sw.g{background:var(--green); box-shadow:0 0 8px rgba(50,216,115,0.7);}
+  .chip .sw.r{background:var(--red); box-shadow:0 0 8px rgba(255,92,92,0.7);}
+
+  /* ---------- Summary cards ---------- */
+  .summary-scroll{
+    display:flex; gap:10px; overflow-x:auto; padding:12px 18px 4px;
+    scroll-snap-type:x proximity; -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .summary-scroll::-webkit-scrollbar{display:none;}
+  .stat-card{
+    flex:0 0 auto; scroll-snap-align:start;
+    min-width:132px;
+    background:linear-gradient(160deg,var(--card2),var(--card));
+    border:1px solid var(--stroke); border-radius:16px;
+    padding:12px 14px;
+  }
+  .stat-card .lbl{font-size:11px; color:var(--text-faint); font-weight:700; text-transform:uppercase; letter-spacing:.05em;}
+  .stat-card .val{font-size:22px; font-weight:800; margin-top:2px;}
+  .stat-card.g .val{color:var(--green);}
+  .stat-card.r .val{color:var(--red);}
+  .stat-card .sub{font-size:11.5px; color:var(--text-dim); margin-top:1px;}
+
+  .bar-wrap{
+    margin:10px 18px 2px;
+    height:10px; border-radius:20px; overflow:hidden;
+    background:var(--card2); border:1px solid var(--stroke);
+    display:flex;
+  }
+  .bar-seg{height:100%;}
+  .bar-caption{
+    display:flex; justify-content:space-between;
+    margin:6px 18px 0; font-size:12px; color:var(--text-faint); font-weight:600;
+  }
+
+  /* ---------- Chapter mini-legend for Book1 ---------- */
+  .book1-panel{
+    margin:16px 18px 4px;
+    background:var(--card); border:1px solid var(--green-line);
+    border-radius:16px; padding:14px 16px;
+  }
+  .book1-panel h3{
+    margin:0 0 10px; font-size:13px; font-weight:800; color:var(--green);
+    text-transform:uppercase; letter-spacing:.06em;
+    display:flex; align-items:center; gap:6px;
+  }
+  .b1-list{display:flex; flex-direction:column; gap:8px;}
+  .b1-row{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:13.5px; padding:8px 10px; border-radius:10px;
+    background:rgba(50,216,115,0.06);
+  }
+  .b1-row .name{color:var(--text); font-weight:600;}
+  .b1-row .cnt{color:var(--green); font-weight:700; font-size:12.5px;}
+
+  /* ---------- Question list ---------- */
+  .section-label{
+    margin:20px 18px 8px; font-size:13px; font-weight:700; color:var(--text-faint);
+    text-transform:uppercase; letter-spacing:.06em;
+  }
+  .qgrid{
+    margin:0 18px; display:grid; grid-template-columns:1fr; gap:8px;
+  }
+  .qcard{
+    display:flex; align-items:center; gap:12px;
+    background:var(--card);
+    border:1px solid var(--stroke);
+    border-left:3px solid var(--stroke);
+    border-radius:14px; padding:11px 13px;
+    transition:transform .15s ease, background .2s ease, border-color .2s ease;
+  }
+  .qcard:active{ transform:scale(0.98); background:var(--card2); }
+  .qcard.book1{ border-left-color:var(--green); }
+  .qcard.book2{ border-left-color:var(--red); }
+
+  .qnum{
+    flex:0 0 auto;
+    width:34px; height:34px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:13.5px;
+    background:var(--card2); color:var(--text-dim);
+    border:1px solid var(--stroke);
+  }
+  .qcard.book1 .qnum{ color:var(--green); background:var(--green-dim); border-color:var(--green-line); }
+  .qcard.book2 .qnum{ color:var(--red); background:var(--red-dim); border-color:var(--red-line); }
+
+  .qbody{flex:1 1 auto; min-width:0;}
+  .qchapter{
+    font-size:14.5px; font-weight:650; color:var(--text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .qmeta{
+    display:flex; gap:6px; align-items:center; margin-top:3px;
+  }
+  .booktag{
+    font-size:10.5px; font-weight:800; letter-spacing:.04em;
+    padding:2px 7px; border-radius:6px;
+  }
+  .booktag.b1{ color:var(--green); background:var(--green-dim); }
+  .booktag.b2{ color:var(--red); background:var(--red-dim); }
+  .marks{
+    font-size:11.5px; color:var(--text-faint); font-weight:600;
+  }
+
+  /* ---------- Overview grid (all papers chapter totals) ---------- */
+  .ov-card{
+    margin:0 18px 10px;
+    background:var(--card); border:1px solid var(--stroke); border-radius:14px;
+    padding:12px 14px;
+  }
+  .ov-row{
+    display:flex; align-items:center; gap:10px; padding:7px 0;
+    border-bottom:1px solid var(--stroke-soft);
+  }
+  .ov-row:last-child{border-bottom:none;}
+  .ov-dot{width:8px;height:8px;border-radius:50%; flex:0 0 auto;}
+  .ov-dot.g{background:var(--green);}
+  .ov-dot.r{background:var(--red);}
+  .ov-name{flex:1 1 auto; font-size:13.5px; font-weight:600;}
+  .ov-marks{font-size:13px; font-weight:800; color:var(--text-dim);}
+  .ov-track{
+    width:64px; height:6px; border-radius:6px; background:var(--card2); overflow:hidden;
+    margin-left:4px;
+  }
+  .ov-fill{height:100%; border-radius:6px;}
+
+  footer.note{
+    margin:26px 18px 6px; font-size:11.5px; color:var(--text-faint); line-height:1.5;
+    text-align:center;
+  }
+
+  .view{ display:none; animation:fadein .35s ease; }
+  .view.active{ display:block; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  @media (min-width: 700px){
+    .qgrid{ grid-template-columns:1fr 1fr; }
+    .b1-list{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    h1.title{ font-size:32px; }
+  }
+  @media (min-width: 980px){
+    .qgrid{ grid-template-columns:1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="topnav">
+    <p class="eyebrow"><span class="dot"></span>MATHEMATICS · 041 · CLASS XII</p>
+    <h1 class="title" id="pageTitle">Chapter Tracker</h1>
+    <div class="segwrap">
+      <div class="segmented" id="paperTabs"></div>
+    </div>
+  </div>
+
+  <div id="paperView" class="view active">
+    <div class="legend">
+      <div class="chip"><span class="sw g"></span>Book 1 — Part I</div>
+      <div class="chip"><span class="sw r"></span>Book 2 — Part II</div>
+    </div>
+
+    <div class="summary-scroll" id="statCards"></div>
+
+    <div class="bar-wrap" id="barWrap"></div>
+    <div class="bar-caption" id="barCaption"></div>
+
+    <div class="book1-panel" id="book1Panel">
+      <h3>📗 Book 1 chapters in this paper</h3>
+      <div class="b1-list" id="book1List"></div>
+    </div>
+
+    <p class="section-label" id="qLabel">All Questions · Q1 → Q38</p>
+    <div class="qgrid" id="qGrid"></div>
+
+    <footer class="note">Green border = Book 1 (Part I) · Red border = Book 2 (Part II).<br>Where a question had an internal OR choice, the primary option's chapter is shown.</footer>
+  </div>
+
+
+
+<script>
+const DATA = {"P1": {"title": "Sample Paper 1", "questions": [{"q": 1, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 2, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 3, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 4, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 5, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 6, "chapter": "Probability", "book": 2, "marks": 1}, {"q": 7, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 8, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 9, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 10, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 11, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 12, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 13, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 14, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 15, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 16, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 17, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 18, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 19, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 20, "chapter": "Inverse Trig Functions", "book": 1, "marks": 1}, {"q": 21, "chapter": "Inverse Trig Functions", "book": 1, "marks": 2}, {"q": 22, "chapter": "3D Geometry", "book": 2, "marks": 2}, {"q": 23, "chapter": "Continuity & Differentiability", "book": 1, "marks": 2}, {"q": 24, "chapter": "Applications of Derivatives", "book": 1, "marks": 2}, {"q": 25, "chapter": "Vector Algebra", "book": 2, "marks": 2}, {"q": 26, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 27, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 28, "chapter": "Differential Equations", "book": 2, "marks": 3}, {"q": 29, "chapter": "Probability", "book": 2, "marks": 3}, {"q": 30, "chapter": "Linear Programming", "book": 2, "marks": 3}, {"q": 31, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 32, "chapter": "Matrices", "book": 1, "marks": 5}, {"q": 33, "chapter": "3D Geometry", "book": 2, "marks": 5}, {"q": 34, "chapter": "Applications of Integrals", "book": 2, "marks": 5}, {"q": 35, "chapter": "Relations & Functions", "book": 1, "marks": 5}, {"q": 36, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}, {"q": 37, "chapter": "Probability", "book": 2, "marks": 4}, {"q": 38, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}]}, "P2": {"title": "Sample Paper 2", "questions": [{"q": 1, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 2, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 3, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 4, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 5, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 6, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 7, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 8, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 9, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 10, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 11, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 12, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 13, "chapter": "Probability", "book": 2, "marks": 1}, {"q": 14, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 15, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 16, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 17, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 18, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 19, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 20, "chapter": "Inverse Trig Functions", "book": 1, "marks": 1}, {"q": 21, "chapter": "Inverse Trig Functions", "book": 1, "marks": 2}, {"q": 22, "chapter": "Vector Algebra", "book": 2, "marks": 2}, {"q": 23, "chapter": "Vector Algebra", "book": 2, "marks": 2}, {"q": 24, "chapter": "Continuity & Differentiability", "book": 1, "marks": 2}, {"q": 25, "chapter": "Continuity & Differentiability", "book": 1, "marks": 2}, {"q": 26, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 27, "chapter": "Probability", "book": 2, "marks": 3}, {"q": 28, "chapter": "Linear Programming", "book": 2, "marks": 3}, {"q": 29, "chapter": "Continuity & Differentiability", "book": 1, "marks": 3}, {"q": 30, "chapter": "Differential Equations", "book": 2, "marks": 3}, {"q": 31, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 32, "chapter": "3D Geometry", "book": 2, "marks": 5}, {"q": 33, "chapter": "Applications of Integrals", "book": 2, "marks": 5}, {"q": 34, "chapter": "Relations & Functions", "book": 1, "marks": 5}, {"q": 35, "chapter": "Matrices", "book": 1, "marks": 5}, {"q": 36, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}, {"q": 37, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}, {"q": 38, "chapter": "Probability", "book": 2, "marks": 4}]}, "P3": {"title": "Sample Paper 3", "questions": [{"q": 1, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 2, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 3, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 4, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 5, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 6, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 7, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 8, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 9, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 10, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 11, "chapter": "Probability", "book": 2, "marks": 1}, {"q": 12, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 13, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 14, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 15, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 16, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 17, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 18, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 19, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 20, "chapter": "Inverse Trig Functions", "book": 1, "marks": 1}, {"q": 21, "chapter": "Vector Algebra", "book": 2, "marks": 2}, {"q": 22, "chapter": "Continuity & Differentiability", "book": 1, "marks": 2}, {"q": 23, "chapter": "3D Geometry", "book": 2, "marks": 2}, {"q": 24, "chapter": "Applications of Derivatives", "book": 1, "marks": 2}, {"q": 25, "chapter": "Inverse Trig Functions", "book": 1, "marks": 2}, {"q": 26, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 27, "chapter": "Differential Equations", "book": 2, "marks": 3}, {"q": 28, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 29, "chapter": "Linear Programming", "book": 2, "marks": 3}, {"q": 30, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 31, "chapter": "Probability", "book": 2, "marks": 3}, {"q": 32, "chapter": "3D Geometry", "book": 2, "marks": 5}, {"q": 33, "chapter": "Relations & Functions", "book": 1, "marks": 5}, {"q": 34, "chapter": "Applications of Integrals", "book": 2, "marks": 5}, {"q": 35, "chapter": "Matrices", "book": 1, "marks": 5}, {"q": 36, "chapter": "Probability", "book": 2, "marks": 4}, {"q": 37, "chapter": "Matrices", "book": 1, "marks": 4}, {"q": 38, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}]}, "P4": {"title": "Sample Paper 4", "questions": [{"q": 1, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 2, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 3, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 4, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 5, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 6, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 7, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 8, "chapter": "Applications of Derivatives", "book": 1, "marks": 1}, {"q": 9, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 10, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 11, "chapter": "Applications of Integrals", "book": 2, "marks": 1}, {"q": 12, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 13, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 14, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 15, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 16, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 17, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 18, "chapter": "Applications of Derivatives", "book": 1, "marks": 1}, {"q": 19, "chapter": "Inverse Trig Functions", "book": 1, "marks": 1}, {"q": 20, "chapter": "Relations & Functions", "book": 1, "marks": 1}, {"q": 21, "chapter": "Inverse Trig Functions", "book": 1, "marks": 2}, {"q": 22, "chapter": "Integrals", "book": 2, "marks": 2}, {"q": 23, "chapter": "Vector Algebra", "book": 2, "marks": 2}, {"q": 24, "chapter": "Continuity & Differentiability", "book": 1, "marks": 2}, {"q": 25, "chapter": "Continuity & Differentiability", "book": 1, "marks": 2}, {"q": 26, "chapter": "Continuity & Differentiability", "book": 1, "marks": 3}, {"q": 27, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 28, "chapter": "Differential Equations", "book": 2, "marks": 3}, {"q": 29, "chapter": "Vector Algebra", "book": 2, "marks": 3}, {"q": 30, "chapter": "Probability", "book": 2, "marks": 3}, {"q": 31, "chapter": "Matrices", "book": 1, "marks": 3}, {"q": 32, "chapter": "Relations & Functions", "book": 1, "marks": 5}, {"q": 33, "chapter": "Applications of Integrals", "book": 2, "marks": 5}, {"q": 34, "chapter": "3D Geometry", "book": 2, "marks": 5}, {"q": 35, "chapter": "Linear Programming", "book": 2, "marks": 5}, {"q": 36, "chapter": "Linear Programming", "book": 2, "marks": 4}, {"q": 37, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}, {"q": 38, "chapter": "Probability", "book": 2, "marks": 4}]}, "P5": {"title": "Sample Paper 5", "questions": [{"q": 1, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 2, "chapter": "Applications of Integrals", "book": 2, "marks": 1}, {"q": 3, "chapter": "Relations & Functions", "book": 1, "marks": 1}, {"q": 4, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 5, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 6, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 7, "chapter": "Applications of Derivatives", "book": 1, "marks": 1}, {"q": 8, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 9, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 10, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 11, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 12, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 13, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 14, "chapter": "Probability", "book": 2, "marks": 1}, {"q": 15, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 16, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 17, "chapter": "Applications of Integrals", "book": 2, "marks": 1}, {"q": 18, "chapter": "Inverse Trig Functions", "book": 1, "marks": 1}, {"q": 19, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 20, "chapter": "Relations & Functions", "book": 1, "marks": 1}, {"q": 21, "chapter": "Vector Algebra", "book": 2, "marks": 2}, {"q": 22, "chapter": "Vector Algebra", "book": 2, "marks": 2}, {"q": 23, "chapter": "Differential Equations", "book": 2, "marks": 2}, {"q": 24, "chapter": "Applications of Integrals", "book": 2, "marks": 2}, {"q": 25, "chapter": "Inverse Trig Functions", "book": 1, "marks": 2}, {"q": 26, "chapter": "Differential Equations", "book": 2, "marks": 3}, {"q": 27, "chapter": "Probability", "book": 2, "marks": 3}, {"q": 28, "chapter": "3D Geometry", "book": 2, "marks": 3}, {"q": 29, "chapter": "Relations & Functions", "book": 1, "marks": 3}, {"q": 30, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 31, "chapter": "Continuity & Differentiability", "book": 1, "marks": 3}, {"q": 32, "chapter": "Matrices", "book": 1, "marks": 5}, {"q": 33, "chapter": "Applications of Integrals", "book": 2, "marks": 5}, {"q": 34, "chapter": "Applications of Derivatives", "book": 1, "marks": 5}, {"q": 35, "chapter": "3D Geometry", "book": 2, "marks": 5}, {"q": 36, "chapter": "Linear Programming", "book": 2, "marks": 4}, {"q": 37, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}, {"q": 38, "chapter": "Probability", "book": 2, "marks": 4}]}, "P6": {"title": "Sample Paper 6", "questions": [{"q": 1, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 2, "chapter": "Matrices", "book": 1, "marks": 1}, {"q": 3, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 4, "chapter": "Continuity & Differentiability", "book": 1, "marks": 1}, {"q": 5, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 6, "chapter": "Determinants", "book": 1, "marks": 1}, {"q": 7, "chapter": "Applications of Integrals", "book": 2, "marks": 1}, {"q": 8, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 9, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 10, "chapter": "Integrals", "book": 2, "marks": 1}, {"q": 11, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 12, "chapter": "Linear Programming", "book": 2, "marks": 1}, {"q": 13, "chapter": "Probability", "book": 2, "marks": 1}, {"q": 14, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 15, "chapter": "Relations & Functions", "book": 1, "marks": 1}, {"q": 16, "chapter": "Vector Algebra", "book": 2, "marks": 1}, {"q": 17, "chapter": "Differential Equations", "book": 2, "marks": 1}, {"q": 18, "chapter": "Inverse Trig Functions", "book": 1, "marks": 1}, {"q": 19, "chapter": "Inverse Trig Functions", "book": 1, "marks": 1}, {"q": 20, "chapter": "3D Geometry", "book": 2, "marks": 1}, {"q": 21, "chapter": "Applications of Derivatives", "book": 1, "marks": 2}, {"q": 22, "chapter": "3D Geometry", "book": 2, "marks": 2}, {"q": 23, "chapter": "Continuity & Differentiability", "book": 1, "marks": 2}, {"q": 24, "chapter": "Vector Algebra", "book": 2, "marks": 2}, {"q": 25, "chapter": "Inverse Trig Functions", "book": 1, "marks": 2}, {"q": 26, "chapter": "Linear Programming", "book": 2, "marks": 3}, {"q": 27, "chapter": "Probability", "book": 2, "marks": 3}, {"q": 28, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 29, "chapter": "Differential Equations", "book": 2, "marks": 3}, {"q": 30, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 31, "chapter": "Integrals", "book": 2, "marks": 3}, {"q": 32, "chapter": "Applications of Integrals", "book": 2, "marks": 5}, {"q": 33, "chapter": "3D Geometry", "book": 2, "marks": 5}, {"q": 34, "chapter": "Matrices", "book": 1, "marks": 5}, {"q": 35, "chapter": "Relations & Functions", "book": 1, "marks": 5}, {"q": 36, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}, {"q": 37, "chapter": "Applications of Derivatives", "book": 1, "marks": 4}, {"q": 38, "chapter": "Probability", "book": 2, "marks": 4}]}};
+
+const BOOK1_CHAPTERS = ["Relations & Functions","Inverse Trig Functions","Matrices",
+  "Determinants","Continuity & Differentiability","Applications of Derivatives"];
+
+const paperOrder = ["P1","P2","P3","P4","P5","P6"];
+let currentPaper = "P1";
+
+function shortChapterName(c){
+  const map = {
+    "Continuity & Differentiability":"Continuity & Diff.",
+    "Applications of Derivatives":"App. of Derivatives",
+    "Applications of Integrals":"App. of Integrals",
+    "Inverse Trig Functions":"Inverse Trig Fn.",
+    "Relations & Functions":"Relations & Fn.",
+    "3D Geometry":"3D Geometry"
+  };
+  return map[c] || c;
+}
+
+function buildTabs(){
+  const wrap = document.getElementById('paperTabs');
+  wrap.innerHTML = "";
+  paperOrder.forEach(p=>{
+    const b = document.createElement('button');
+    b.className = 'seg-btn' + (p===currentPaper ? ' active' : '');
+    b.textContent = DATA[p].title.replace('Sample ','');
+    b.onclick = ()=>{ currentPaper = p; renderPaper(); buildTabs(); };
+    wrap.appendChild(b);
+  });
+}
+
+function renderPaper(){
+  const paper = DATA[currentPaper];
+  document.getElementById('pageTitle').textContent = paper.title;
+  document.getElementById('qLabel').textContent = `All Questions · Q1 → Q${paper.questions.length}`;
+
+  const totalQ = paper.questions.length;
+  const b1q = paper.questions.filter(q=>q.book===1);
+  const b2q = paper.questions.filter(q=>q.book===2);
+  const b1marks = b1q.reduce((s,q)=>s+q.marks,0);
+  const b2marks = b2q.reduce((s,q)=>s+q.marks,0);
+  const totalMarks = b1marks+b2marks;
+
+  // stat cards
+  const stats = document.getElementById('statCards');
+  stats.innerHTML = `
+    <div class="stat-card">
+      <div class="lbl">Total Qs</div>
+      <div class="val">${totalQ}</div>
+      <div class="sub">${totalMarks} marks</div>
+    </div>
+    <div class="stat-card g">
+      <div class="lbl">Book 1</div>
+      <div class="val">${b1q.length}</div>
+      <div class="sub">${b1marks} marks · ${(b1marks/totalMarks*100).toFixed(0)}%</div>
+    </div>
+    <div class="stat-card r">
+      <div class="lbl">Book 2</div>
+      <div class="val">${b2q.length}</div>
+      <div class="sub">${b2marks} marks · ${(b2marks/totalMarks*100).toFixed(0)}%</div>
+    </div>`;
+
+  // bar
+  const gPct = (b1marks/totalMarks*100);
+  const rPct = 100-gPct;
+  document.getElementById('barWrap').innerHTML =
+    `<div class="bar-seg" style="width:${gPct}%; background:var(--green);"></div>
+     <div class="bar-seg" style="width:${rPct}%; background:var(--red);"></div>`;
+  document.getElementById('barCaption').innerHTML =
+    `<span>Book 1 · ${gPct.toFixed(0)}%</span><span>Book 2 · ${rPct.toFixed(0)}%</span>`;
+
+  // book1 chapter breakdown
+  const b1ByChap = {};
+  b1q.forEach(q=>{ b1ByChap[q.chapter] = (b1ByChap[q.chapter]||0) + 1; });
+  const b1List = document.getElementById('book1List');
+  const chapEntries = Object.entries(b1ByChap).sort((a,b)=>b[1]-a[1]);
+  b1List.innerHTML = chapEntries.length ? chapEntries.map(([c,n])=>`
+    <div class="b1-row"><span class="name">${c}</span><span class="cnt">${n} Q${n>1?'s':''}</span></div>
+  `).join('') : `<div class="b1-row"><span class="name">No Book 1 questions</span></div>`;
+
+  // question grid
+  const grid = document.getElementById('qGrid');
+  grid.innerHTML = paper.questions.map(q=>`
+    <div class="qcard book${q.book}">
+      <div class="qnum">Q${q.q}</div>
+      <div class="qbody">
+        <div class="qchapter">${q.chapter}</div>
+        <div class="qmeta">
+          <span class="booktag ${q.book===1?'b1':'b2'}">BOOK ${q.book}</span>
+          <span class="marks">${q.marks} mark${q.marks>1?'s':''}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+buildTabs();
+renderPaper();
+</script>
+</body>
+</html>
